@@ -1,0 +1,19 @@
+{
+  "name": "cachelab",
+  "version-string": "0.1.0",
+  "description": "基于访问轨迹的 Redis 缓存策略回放平台",
+  "builtin-baseline": "REPLACE_WITH_VCPKG_BASELINE_SHA",
+  "dependencies": [
+    "redis-plus-plus",
+    "hiredis",
+    "mysql-connector-cpp",
+    "simdjson",
+    "nlohmann-json",
+    "catch2"
+  ],
+  "features": {
+    "tools": {
+      "description": "报告生成器所需的 Python 侧依赖由 report/requirements.txt 管理，不走 vcpkg"
+    }
+  }
+}

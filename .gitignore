@@ -1,0 +1,17 @@
+build/
+out/
+.vs/
+.vscode/
+.cache/
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.jsonl
+!tests/golden/*.jsonl
+__pycache__/
+.venv/
+report/out/
+vcpkg_installed/
+compile_commands.json

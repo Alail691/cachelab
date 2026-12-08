@@ -1,0 +1,83 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 28,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Debug + vcpkg 依赖",
+      "description": "日常开发。需要 VCPKG_ROOT 已导出，且 vcpkg install 跑过。",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/dev",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-linux",
+        "CACHELAB_WITH_DEPS": "ON"
+      }
+    },
+    {
+      "name": "nodeps",
+      "displayName": "Debug，不接 vcpkg",
+      "description": "只验证 core/ 与 tests/。M0 阶段和 CI 快速反馈用，不需要任何第三方库。",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/nodeps",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CACHELAB_WITH_DEPS": "OFF"
+      }
+    },
+    {
+      "name": "asan",
+      "inherits": "dev",
+      "displayName": "Debug + ASan/UBSan",
+      "binaryDir": "${sourceDir}/build/asan",
+      "cacheVariables": {
+        "CACHELAB_SANITIZE": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "dev",
+      "configurePreset": "dev",
+      "jobs": 0
+    },
+    {
+      "name": "nodeps",
+      "configurePreset": "nodeps",
+      "jobs": 0
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "jobs": 0
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "dev",
+      "configurePreset": "dev",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "nodeps",
+      "configurePreset": "nodeps",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

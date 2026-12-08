@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  contract:
+    # M0 阶段不装 vcpkg 依赖，只验证契约与纸算表。
+    # M1 起改成带 vcpkg cache 的 job，并追加 replay 与 golden digest 步骤。
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        compiler: [gcc-13, clang-17]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装编译器
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-13 clang-17 libstdc++-13-dev
+
+      - name: 配置
+        env:
+          CXX: ${{ matrix.compiler == 'gcc-13' && 'g++-13' || 'clang++-17' }}
+        run: cmake -B build -DCACHELAB_WITH_DEPS=OFF -DCMAKE_BUILD_TYPE=Debug
+
+      - name: 构建
+        run: cmake --build build -j
+
+      - name: 测试
+        run: ctest --test-dir build --output-on-failure
+
+      - name: 格式检查
+        run: |
+          sudo apt-get install -y clang-format-17
+          clang-format-17 --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')

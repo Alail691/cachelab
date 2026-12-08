@@ -1,0 +1,51 @@
+services:
+  redis:
+    image: redis:7.2.5
+    container_name: cachelab-redis
+    command:
+      - redis-server
+      # maxmemory 必须为 0。本项目测的是应用层的 LRU 模型，
+      # Redis 自己再淘汰一次就有两个淘汰器互相打架，
+      # evictions 指标立刻失去意义（SUS 活跃集 124.8 MiB，128mb 上限会直接触发）。
+      - --maxmemory
+      - "0"
+      - --maxmemory-policy
+      - noeviction
+      - --maxmemory-samples
+      - "5"
+      # 不持久化：RDB/AOF 的 fork 与落盘抖动会污染延迟测量
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      # 1ms 阈值在 5000 QPS 下会记录几乎所有操作，日志刷爆且自身带来开销
+      - --latency-monitor-threshold
+      - "100"
+    ports:
+      - "6379:6379"
+    cpuset: "0-1"
+    ulimits:
+      nofile: 65535
+
+  mysql:
+    image: mysql:8.3.0
+    container_name: cachelab-mysql
+    command:
+      - --innodb-buffer-pool-size=1G
+      - --max-connections=256
+      - --innodb-flush-log-at-trx-commit=2
+      - --skip-log-bin
+      - --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: cachelab
+      MYSQL_DATABASE: cachelab
+    ports:
+      - "3306:3306"
+    cpuset: "2-3"
+    volumes:
+      - ./experiments/schema.sql:/docker-entrypoint-initdb.d/00-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pcachelab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
